@@ -3,6 +3,7 @@ package com.hotel.auth_service.Impl;
 import com.hotel.auth_service.DTO.AuthUserDTO;
 import com.hotel.auth_service.DTO.UserDetailsDTO;
 import com.hotel.auth_service.DTO.UserMaserModel;
+import com.hotel.auth_service.Configurations.Security.JwtHelper;
 import com.hotel.auth_service.Entity.AuthUserEntity;
 import com.hotel.auth_service.Entity.AuthUserRoles;
 import com.hotel.auth_service.Entity.ClientAccountEntity;
@@ -30,6 +31,7 @@ public class AuthServiceImpl implements AuthService {
     private final AuthUserRepository authUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserEmailService userEmailService;
+    private final JwtHelper jwtHelper;
 
     @Autowired
     UserRoleRepository userRoleRepository;
@@ -40,11 +42,13 @@ public class AuthServiceImpl implements AuthService {
     public AuthServiceImpl(
             AuthUserRepository authUserRepository,
             PasswordEncoder passwordEncoder,
-            UserEmailService userEmailService
+            UserEmailService userEmailService,
+            JwtHelper jwtHelper
             ) {
         this.authUserRepository = authUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.userEmailService = userEmailService;
+        this.jwtHelper = jwtHelper;
     }
 
     @Override
@@ -128,8 +132,17 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public boolean isValidateAuthToken(String token){
-        String requestHeader;
-        return true;
+        if (token == null || token.isBlank()) {
+            return false;
+        }
+
+        try {
+            String username = jwtHelper.getUsernameFromToken(token);
+            UserDetails userDetails = loadUserByUsername(username);
+            return jwtHelper.validateToken(token, userDetails);
+        } catch (RuntimeException exception) {
+            return false;
+        }
     }
 
 }

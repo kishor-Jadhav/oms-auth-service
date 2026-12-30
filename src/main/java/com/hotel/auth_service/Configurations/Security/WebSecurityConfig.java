@@ -26,6 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class WebSecurityConfig {
     private static final String[] WHITE_LIST_URLS = {
             "/auth/hello",
+             "/auth/validate-token",
             "/registration",
             "/verificationToken*",
             "/resendtoken*",
